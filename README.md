@@ -1,11 +1,42 @@
-<p align="center"><img src="assets/icon.png" width="112" alt="Forma icon"></p>
+<p align="center"><img src="assets/icon.png" width="128" alt="Forma icon"></p>
 
 <h1 align="center">Forma</h1>
-<p align="center">Drop files, get them back in any format.<br>A fast, private file converter and toolbox for the desktop, built with Rust and Tauri.</p>
+<p align="center"><b>Drop files, get them back in any format.</b><br>A fast, private file converter and toolbox for the Mac, built with Rust and Tauri.</p>
 
----
+<p align="center">
+  <a href="docs/GUIDE.md"><b>User guide</b></a> ·
+  <a href="#install">Install</a> ·
+  <a href="#build-from-source">Build from source</a> ·
+  <a href="#architecture">Architecture</a>
+</p>
+
+<p align="center"><img src="docs/media/hero.jpg" width="860" alt="Forma's Convert page with a picture ready to convert"></p>
 
 Forma converts pictures, video, audio, PDFs, documents and subtitles. It also has 26 small editors for everyday jobs: trim a clip, redact a screenshot, merge PDFs, normalise a podcast. Everything runs on your machine. Nothing is uploaded, and originals are never changed. Results are saved as new files.
+
+## See it in action
+
+**Convert in the window.** Drop files, then pick a format.
+
+![Converting a picture in the Forma window](docs/media/convert.gif)
+
+**Convert from anywhere.** Hold ⇧ while dragging files and the wheel opens under your cursor. Hold ⌘ instead for tools, or ⌃ for quick actions.
+
+![The drag wheel](docs/media/wheel.gif)
+
+**Edit with a tool.** For example, redact private details before you share a screenshot.
+
+![Redacting a boarding pass](docs/media/redact.gif)
+
+Every feature is explained step by step in the **[user guide](docs/GUIDE.md)**.
+
+## Install
+
+1. Download `Forma.app` from the latest CI build (Actions → CI → **Forma.app** artifact), or [build it yourself](#build-from-source).
+2. Move `Forma.app` into **Applications** and open it. On a Mac that didn't build it, right-click the app and choose **Open** the first time.
+3. For video and audio, install FFmpeg: `brew install ffmpeg`.
+
+Forma lives in the menu bar. Closing the window keeps it running, so the drag wheel works anywhere.
 
 ## Highlights
 
@@ -63,7 +94,7 @@ Design choices:
 - [FFmpeg](https://ffmpeg.org) (with `ffprobe`) on your `PATH`, for video and audio. On macOS: `brew install ffmpeg`. Forma looks in Homebrew's folders too, so it also works when launched from Finder.
 - Optional: `tesseract`, for OCR off macOS.
 
-## Build and run
+## Build from source
 
 ```bash
 pnpm install
@@ -84,6 +115,17 @@ The end-to-end test needs FFmpeg and PDFium. Without them, it skips the routes t
 ### macOS permissions
 
 The drag gestures read the system drag pasteboard and the modifier keys, which needs no special permission. The **⌥⌘ Space** shortcut asks Finder for its selection, so macOS will ask once for Automation access to Finder.
+
+## Brand
+
+| Colour | Use |
+|---|---|
+| `#FA6403` Forma orange | primary accent, active states |
+| `#FD8A05` | gradient middle |
+| `#FBB413` amber | gradient end, highlights |
+| `#FDECD4` cream | light surfaces |
+
+The logo lives in [`assets/logo.png`](assets/logo.png). The app icon ([`assets/icon.png`](assets/icon.png)) puts it on a warm dark squircle. Regenerate the platform icons with `pnpm tauri icon assets/icon.png`.
 
 ## License
 

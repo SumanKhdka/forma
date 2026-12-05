@@ -210,7 +210,7 @@
   .tools { gap: 0; }
   .toolbar { flex-wrap: wrap; }
   .swatch { width: 20px; height: 20px; border-radius: 50%; border: 2px solid transparent; box-shadow: 0 0 0 1px var(--line-strong); cursor: pointer; }
-  .swatch.on { border-color: var(--panel); box-shadow: 0 0 0 2px var(--indigo); }
+  .swatch.on { border-color: var(--panel); box-shadow: 0 0 0 2px var(--brand); }
   .viewer { display: grid; place-items: center; background: var(--panel-2); border-radius: 12px; padding: 16px; border: 1px solid var(--line); }
   .paper { position: relative; width: min(100%, 680px); box-shadow: 0 6px 30px rgba(0, 0, 0, 0.2); }
   .paper img { display: block; width: 100%; }

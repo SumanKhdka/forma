@@ -127,9 +127,9 @@
     <svg width={side} height={side} viewBox="0 0 {side} {side}" role="menu" aria-label="{view.mode} wheel">
       <defs>
         <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#5a4bff" /><stop offset="1" stop-color="#13b8e0" />
+          <stop offset="0" stop-color="#fa6403" /><stop offset="1" stop-color="#fbb413" />
         </linearGradient>
-        <filter id="lift" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#5a4bff" flood-opacity="0.65" /></filter>
+        <filter id="lift" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#fa6403" flood-opacity="0.65" /></filter>
       </defs>
       {#each view.slices as s, i (view.mode + s.id)}
         {@const [a0, a1] = span(i)}
@@ -138,7 +138,7 @@
         {@const lift = on ? 9 : 0}
         {@const [ri, ro] = radii(place(i).ring)}
         <g class="seg" transform="translate({lift * Math.sin(mid)} {-lift * Math.cos(mid)})" filter={on ? "url(#lift)" : undefined} role="menuitem" aria-label={s.detail}>
-          <path d={segment(i)} fill={on ? "url(#glow)" : "rgba(15,15,23,0.84)"} stroke={on ? "rgba(255,255,255,0.5)" : "rgba(255,255,255,0.12)"} stroke-width="1" />
+          <path d={segment(i)} fill={on ? "url(#glow)" : "rgba(24,19,16,0.93)"} stroke={on ? "rgba(255,255,255,0.5)" : "rgba(255,255,255,0.12)"} stroke-width="1" />
         </g>
         {@const [lx, ly] = point(mid, (ri + ro) / 2)}
         <foreignObject x={lx + lift * Math.sin(mid) - 40} y={ly - lift * Math.cos(mid) - 22} width="80" height="44" pointer-events="none">
@@ -148,7 +148,7 @@
           </div>
         </foreignObject>
       {/each}
-      <circle cx={c} cy={c} r={HUB} fill="rgba(12,12,18,0.94)" stroke="url(#glow)" stroke-width="2" />
+      <circle cx={c} cy={c} r={HUB} fill="rgba(20,16,13,0.95)" stroke="url(#glow)" stroke-width="2" />
       <foreignObject x={c - HUB} y={c - HUB} width={HUB * 2} height={HUB * 2} pointer-events="none">
         <div class="hub">
           <span class="mode">{view.mode.toUpperCase()}</span>
@@ -172,7 +172,7 @@
   .label.on { color: white; }
   .label span { max-width: 74px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .hub { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 12px; text-align: center; }
-  .mode { font: 900 9px/1 ui-rounded, -apple-system, sans-serif; letter-spacing: 0.12em; color: #13b8e0; }
+  .mode { font: 900 9px/1 ui-rounded, -apple-system, sans-serif; letter-spacing: 0.12em; color: #fbb413; }
   .text { font: 600 10.5px/1.2 -apple-system, sans-serif; color: white; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
   .keys { font: 500 8.5px/1 ui-rounded, -apple-system, sans-serif; color: rgba(255, 255, 255, 0.45); margin-top: 2px; }
 </style>

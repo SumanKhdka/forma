@@ -45,7 +45,7 @@
   .section { margin-top: 16px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
   .tool { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px; text-align: left; cursor: pointer; transition: transform 0.1s, border-color 0.1s; }
-  .tool:hover { border-color: var(--indigo); transform: translateY(-1px); }
+  .tool:hover { border-color: var(--brand); transform: translateY(-1px); }
   .ic { width: 36px; height: 36px; border-radius: 10px; background: var(--glow); color: white; display: grid; place-items: center; margin-bottom: 6px; }
   .warn { background: rgba(240, 160, 32, 0.14); color: var(--warn); margin-top: 4px; }
 </style>

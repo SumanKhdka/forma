@@ -125,8 +125,8 @@
     display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 56px 24px; border-radius: 18px;
     border: 2px dashed var(--line-strong); background: var(--panel); cursor: pointer; transition: border-color 0.15s, background 0.15s;
   }
-  .dropzone:hover { border-color: var(--indigo); background: color-mix(in srgb, var(--indigo) 4%, var(--panel)); }
-  .orb { width: 64px; height: 64px; border-radius: 20px; background: var(--glow); color: white; display: grid; place-items: center; box-shadow: 0 10px 30px rgba(90, 75, 255, 0.35); margin-bottom: 6px; }
+  .dropzone:hover { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 4%, var(--panel)); }
+  .orb { width: 64px; height: 64px; border-radius: 20px; background: var(--glow); color: white; display: grid; place-items: center; box-shadow: 0 10px 30px rgba(250, 100, 3, 0.35); margin-bottom: 6px; }
   .hints { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   .hint { padding: 12px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; font-size: 12.5px; }
   .between { justify-content: space-between; }
@@ -139,10 +139,10 @@
     border: 1px solid var(--line); background: var(--panel); cursor: pointer; box-shadow: var(--shadow); transition: transform 0.1s, border-color 0.1s;
   }
   .target strong { font-size: 15px; letter-spacing: 0.01em; }
-  .target:hover { border-color: var(--indigo); transform: translateY(-1px); }
+  .target:hover { border-color: var(--brand); transform: translateY(-1px); }
   .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
   .tool { display: flex; gap: 10px; align-items: flex-start; text-align: left; padding: 11px 12px; border-radius: 11px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; }
-  .tool:hover { border-color: var(--indigo); }
+  .tool:hover { border-color: var(--brand); }
   .tool strong { display: block; }
-  .ic { width: 32px; height: 32px; border-radius: 9px; background: var(--panel-2); color: var(--indigo); display: grid; place-items: center; flex-shrink: 0; }
+  .ic { width: 32px; height: 32px; border-radius: 9px; background: var(--panel-2); color: var(--brand); display: grid; place-items: center; flex-shrink: 0; }
 </style>

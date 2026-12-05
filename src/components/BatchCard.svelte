@@ -70,17 +70,17 @@
 
 <style>
   .batch { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
-  .kind { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--panel-2); color: var(--indigo); }
+  .kind { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--panel-2); color: var(--brand); }
   ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
   li { font-size: 12.5px; }
   .state { display: grid; place-items: center; color: var(--faint); }
   .state.done { color: var(--ok); }
   .state.failed { color: var(--bad); }
-  .state.running { color: var(--indigo); }
+  .state.running { color: var(--brand); }
   .indent { margin: 2px 0 0 23px; }
   .error { color: var(--bad); }
   pre { margin: 4px 0 0 23px; padding: 8px; border-radius: 8px; background: var(--panel-2); white-space: pre-wrap; word-break: break-all; user-select: text; -webkit-user-select: text; }
-  .link { border: 0; background: none; color: var(--indigo); cursor: pointer; padding: 0 0 0 6px; font-weight: 600; }
+  .link { border: 0; background: none; color: var(--brand); cursor: pointer; padding: 0 0 0 6px; font-weight: 600; }
   :global(.spin) { animation: spin 0.9s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 </style>

@@ -51,7 +51,7 @@
   <aside>
     <div class="drag" data-tauri-drag-region></div>
     <div class="brand" data-tauri-drag-region>
-      <img src="/icon.png" alt="" width="26" height="26" />
+      <img src="/logo.png" alt="" width="24" height="24" />
       <span>Forma</span>
     </div>
     <nav>
@@ -113,7 +113,7 @@
   }
   nav button:hover { background: var(--panel-2); color: var(--text); }
   nav button.on { background: var(--panel); color: var(--text); box-shadow: var(--shadow); }
-  nav button.on :global(svg) { color: var(--indigo); }
+  nav button.on :global(svg) { color: var(--brand); }
   .count { font-size: 11px; font-weight: 700; min-width: 18px; height: 18px; border-radius: 9px; display: grid; place-items: center; background: var(--glow); color: white; padding: 0 5px; }
   .helper {
     display: flex; gap: 8px; align-items: flex-start; text-align: left; border: 1px solid rgba(240, 160, 32, 0.35);
@@ -125,10 +125,10 @@
   main .top { position: sticky; top: 0; height: 28px; margin-bottom: -28px; z-index: 5; }
   .loading { display: grid; place-items: center; height: 100%; }
   .dropveil {
-    position: fixed; inset: 8px; border-radius: 16px; border: 2px dashed var(--indigo); background: rgba(90, 75, 255, 0.08);
+    position: fixed; inset: 8px; border-radius: 16px; border: 2px dashed var(--brand); background: rgba(250, 100, 3, 0.08);
     display: grid; place-items: center; pointer-events: none; z-index: 50; backdrop-filter: blur(2px);
   }
-  .dropveil div { background: var(--glow); color: white; font-weight: 650; padding: 10px 18px; border-radius: 999px; box-shadow: 0 8px 30px rgba(90, 75, 255, 0.4); }
+  .dropveil div { background: var(--glow); color: white; font-weight: 650; padding: 10px 18px; border-radius: 999px; box-shadow: 0 8px 30px rgba(250, 100, 3, 0.4); }
   .toast {
     position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg);
     padding: 9px 16px; border-radius: 999px; font-weight: 600; box-shadow: var(--shadow); z-index: 60; animation: rise 0.2s ease-out;

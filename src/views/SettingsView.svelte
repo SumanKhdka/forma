@@ -128,7 +128,7 @@
   .label { width: 150px; flex-shrink: 0; color: var(--muted); font-weight: 550; }
   .num { width: 30px; text-align: right; font-variant-numeric: tabular-nums; }
   .indent { margin-left: 160px; }
-  .link { border: 0; background: none; color: var(--indigo); padding: 0; cursor: pointer; font-weight: 600; }
+  .link { border: 0; background: none; color: var(--brand); padding: 0; cursor: pointer; font-weight: 600; }
   :global(.ok) { color: var(--ok); }
   :global(.warn) { color: var(--warn); }
   .about { text-align: center; }

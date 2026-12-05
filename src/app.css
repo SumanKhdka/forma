@@ -1,23 +1,27 @@
 :root {
-  --indigo: #5a4bff;
-  --indigo-deep: #3a37d8;
-  --cyan: #13b8e0;
-  --glow: linear-gradient(135deg, var(--indigo), var(--cyan));
+  /* Brand: the orange fold of the Forma mark. */
+  --brand: #f05a00;
+  --brand-rgb: 250, 100, 3;
+  --brand-deep: #d94a00;
+  --amber: #fbb413;
+  --peach: #fdcf8a;
+  --cream: #fdecd4;
+  --glow: linear-gradient(135deg, #fa6403, #fd8a05 55%, #fbb413);
   --ok: #2fbf71;
   --warn: #f0a020;
   --bad: #ef4b5c;
 
-  --bg: #f5f5f9;
+  --bg: #f8f6f3;
   --panel: #ffffff;
-  --panel-2: #f0f0f6;
-  --line: rgba(20, 20, 40, 0.09);
-  --line-strong: rgba(20, 20, 40, 0.16);
-  --text: #16161f;
-  --muted: #6b6b7b;
-  --faint: #9a9aab;
-  --shadow: 0 1px 2px rgba(20, 20, 40, 0.06), 0 6px 24px rgba(20, 20, 40, 0.06);
+  --panel-2: #f4f0eb;
+  --line: rgba(40, 24, 10, 0.09);
+  --line-strong: rgba(40, 24, 10, 0.16);
+  --text: #1d1712;
+  --muted: #76695e;
+  --faint: #a89b90;
+  --shadow: 0 1px 2px rgba(40, 24, 10, 0.06), 0 6px 24px rgba(40, 24, 10, 0.06);
   --radius: 12px;
-  --sidebar: rgba(240, 240, 247, 0.86);
+  --sidebar: rgba(244, 239, 233, 0.9);
 
   color-scheme: light dark;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto, sans-serif;
@@ -33,16 +37,17 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #101017;
-    --panel: #181822;
-    --panel-2: #20202c;
+    --brand: #ff7a1f;
+    --bg: #131110;
+    --panel: #1c1916;
+    --panel-2: #26211d;
     --line: rgba(255, 255, 255, 0.07);
     --line-strong: rgba(255, 255, 255, 0.14);
-    --text: #ececf3;
-    --muted: #9a9aae;
-    --faint: #686879;
+    --text: #f3ede7;
+    --muted: #a99d93;
+    --faint: #6f655d;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 28px rgba(0, 0, 0, 0.28);
-    --sidebar: rgba(22, 22, 31, 0.9);
+    --sidebar: rgba(26, 22, 19, 0.92);
   }
 }
 
@@ -85,7 +90,7 @@ p { margin: 0; }
 .btn:hover { background: var(--panel-2); }
 .btn:active { transform: translateY(0.5px); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.btn.primary { background: var(--glow); color: white; border-color: transparent; box-shadow: 0 2px 10px rgba(90, 75, 255, 0.35); }
+.btn.primary { background: var(--glow); color: white; border-color: transparent; box-shadow: 0 2px 10px rgba(var(--brand-rgb), 0.35); }
 .btn.primary:hover { filter: brightness(1.06); }
 .btn.ghost { border-color: transparent; background: transparent; }
 .btn.ghost:hover { background: var(--panel-2); }
@@ -102,10 +107,10 @@ p { margin: 0; }
   background: var(--panel); outline: none; min-width: 0;
 }
 textarea.input { height: auto; padding: 8px 10px; resize: vertical; }
-.input:focus { border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(90, 75, 255, 0.18); }
+.input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(var(--brand-rgb), 0.18); }
 
-input[type="range"] { accent-color: var(--indigo); width: 100%; }
-input[type="checkbox"] { accent-color: var(--indigo); width: 15px; height: 15px; }
+input[type="range"] { accent-color: var(--brand); width: 100%; }
+input[type="checkbox"] { accent-color: var(--brand); width: 15px; height: 15px; }
 input[type="color"] { width: 38px; height: 30px; border: 1px solid var(--line-strong); border-radius: 8px; padding: 2px; background: var(--panel); }
 
 .segmented { display: inline-flex; padding: 2px; gap: 2px; border-radius: 9px; background: var(--panel-2); border: 1px solid var(--line); }

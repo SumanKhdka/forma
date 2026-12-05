@@ -98,7 +98,7 @@
       {#if !back.transparent}
         <div class="row">
           <input type="color" bind:value={back.color} aria-label="Background colour" />
-          {#each ["#f2f2f7", "#ffffff", "#111118", "#5a4bff", "#13b8e0", "#ffd9a8"] as c (c)}
+          {#each ["#f2f2f7", "#ffffff", "#111118", "#fa6403", "#fbb413", "#fdecd4"] as c (c)}
             <button class="swatch" style:background={c} aria-label="Use {c}" onclick={() => (back.color = c)}></button>
           {/each}
         </div>
@@ -113,7 +113,7 @@
   </p>
 {:else if id === "redactPicture"}
   <div class="row"><span class="small muted">Cover with</span><Segmented bind:value={style} options={[["blur", "Blur"], ["pixelate", "Pixelate"], ["black", "Black box"]]} /></div>
-  {#if src}<RegionCanvas {src} bind:regions={areas} multi tint={style === "black" ? "rgba(0,0,0,.85)" : "rgba(90,75,255,.3)"} />{/if}
+  {#if src}<RegionCanvas {src} bind:regions={areas} multi tint={style === "black" ? "rgba(0,0,0,.85)" : "rgba(250, 100, 3, .3)"} />{/if}
   <p class="small muted">{areas.length ? `${areas.length} area${areas.length > 1 ? "s" : ""} hidden. Drag more, or click × to remove one.` : "Drag over each face, plate or detail to hide."}</p>
 {:else if id === "resize"}
   <div class="row"><Segmented bind:value={mode} options={[["percent", "Percent"], ["width", "Width"], ["height", "Height"], ["box", "Fit in box"]]} /></div>
@@ -181,5 +181,5 @@
   .swatch { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line-strong); cursor: pointer; }
   .gap { gap: 18px; align-items: flex-end; }
   .grid { display: grid; width: 100%; max-width: 420px; }
-  .cell { background: color-mix(in srgb, var(--indigo) 35%, var(--panel)); display: grid; place-items: center; color: white; font-weight: 700; border-radius: 2px; }
+  .cell { background: color-mix(in srgb, var(--brand) 35%, var(--panel)); display: grid; place-items: center; color: white; font-weight: 700; border-radius: 2px; }
 </style>

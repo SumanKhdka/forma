@@ -63,14 +63,14 @@
 <style>
   .island {
     margin: 0 auto; width: 392px; padding: 8px; display: flex; flex-direction: column; gap: 4px;
-    background: rgba(10, 10, 16, 0.94); color: white; border-radius: 22px; border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(20, 16, 13, 0.95); color: white; border-radius: 22px; border: 1px solid rgba(255, 255, 255, 0.08);
     font: 12px/1.3 -apple-system, BlinkMacSystemFont, sans-serif;
   }
   .island:empty { display: none; }
   .row { display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 6px; }
   .ring {
     width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center;
-    background: conic-gradient(#13b8e0 calc(var(--p) * 360deg), rgba(255, 255, 255, 0.12) 0);
+    background: conic-gradient(#fbb413 calc(var(--p) * 360deg), rgba(255, 255, 255, 0.12) 0);
     -webkit-mask: radial-gradient(circle, transparent 8px, black 8.5px);
     mask: radial-gradient(circle, transparent 8px, black 8.5px);
   }
