@@ -1,0 +1,23 @@
+[workspace]
+resolver = "3"
+members = ["crates/forma-core", "src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/SumanKhdka/forma"
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+opt-level = 3
+strip = true
+
+# Stripping proc-macro dylibs breaks them on recent macOS (mis-aligned LINKEDIT); only strip the app.
+[profile.release.build-override]
+strip = false
+
+# Image codecs are painfully slow unoptimised; keep tests snappy.
+[profile.dev.package."*"]
+opt-level = 2

@@ -1,0 +1,30 @@
+[package]
+name = "forma-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Conversion and editing engines for Forma"
+
+[dependencies]
+docx-rs = "0.4.22"
+htmd = "0.7.0"
+html-escape = "0.3.1"
+image = "0.25.10"
+imageproc = "0.27.0"
+kamadak-exif = "0.6.2"
+lopdf = "0.48.0"
+parking_lot = "0.13.0"
+pdfium-render = "0.9.6"
+pulldown-cmark = "0.13.6"
+quick-xml = "0.42.0"
+regex = "1.13.2"
+resvg = "0.50.0"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha2 = "0.11.3"
+tempfile = "3.27.0"
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "process", "io-util", "macros", "sync", "time", "fs"] }
+tokio-util = "0.7.20"
+webp = "0.3.1"
+zip = "9.9.0"
