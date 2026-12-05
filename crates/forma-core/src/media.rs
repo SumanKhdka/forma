@@ -208,6 +208,8 @@ pub async fn ffmpeg(args: Vec<String>, duration: f64, ctx: &Ctx) -> Result<()> {
     .iter()
     .map(|s| s.to_string())
     .collect();
+    let mut args = args;
+    adapt_encoders(&mut args, &encoders(&exe));
     full.extend(args);
     let progress_ctx = ctx.clone();
     let mut on_line = move |line: &str| {
@@ -231,6 +233,65 @@ pub async fn ffmpeg(args: Vec<String>, duration: f64, ctx: &Ctx) -> Result<()> {
         })?;
     ctx.progress(1.0);
     Ok(())
+}
+
+/// The encoders an FFmpeg binary was built with, read once per binary. Empty if unknown.
+fn encoders(exe: &Path) -> std::sync::Arc<std::collections::HashSet<String>> {
+    use std::collections::{HashMap, HashSet};
+    use std::sync::{Arc, Mutex, OnceLock};
+    static CACHE: OnceLock<Mutex<HashMap<PathBuf, Arc<HashSet<String>>>>> = OnceLock::new();
+    let cache = CACHE.get_or_init(Default::default);
+    if let Some(known) = cache.lock().unwrap().get(exe) {
+        return known.clone();
+    }
+    let listed = std::process::Command::new(exe)
+        .args(["-hide_banner", "-encoders"])
+        .output()
+        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+        .unwrap_or_default();
+    let set: HashSet<String> = listed
+        .lines()
+        .skip_while(|l| !l.trim_start().starts_with("------"))
+        .skip(1)
+        .filter_map(|l| l.split_whitespace().nth(1).map(str::to_string))
+        .collect();
+    let set = Arc::new(set);
+    cache.lock().unwrap().insert(exe.to_path_buf(), set.clone());
+    set
+}
+
+/// Swaps encoders this FFmpeg build lacks for ones it has. Slimmed-down builds (such as
+/// recent Homebrew bottles) can miss libvorbis or libopus, while FFmpeg's own encoders
+/// for those formats are always there.
+fn adapt_encoders(args: &mut Vec<String>, have: &std::collections::HashSet<String>) {
+    if have.is_empty() {
+        return;
+    }
+    let mut i = 0;
+    while i + 1 < args.len() {
+        if matches!(args[i].as_str(), "-c:a" | "-c:v") && !have.contains(&args[i + 1]) {
+            let options: &[(&str, &[&str])] = match args[i + 1].as_str() {
+                // FFmpeg's own Vorbis and Opus encoders are marked experimental and are
+                // limited to stereo / 48 kHz.
+                "libvorbis" => &[("vorbis", &["-strict", "-2", "-ac", "2"])],
+                "libopus" => &[("opus", &["-strict", "-2", "-ar", "48000"])],
+                "libx264" => &[
+                    ("h264_videotoolbox", &["-q:v", "65"]),
+                    ("mpeg4", &["-q:v", "3"]),
+                ],
+                "libvpx-vp9" => &[("libvpx", &[])],
+                "libmp3lame" => &[("mp3_mf", &[])],
+                _ => &[],
+            };
+            if let Some((name, extra)) = options.iter().find(|(n, _)| have.contains(*n)) {
+                args[i + 1] = name.to_string();
+                for (k, e) in extra.iter().enumerate() {
+                    args.insert(i + 2 + k, e.to_string());
+                }
+            }
+        }
+        i += 1;
+    }
 }
 
 const EVEN: &str = "scale=trunc(iw/2)*2:trunc(ih/2)*2";
@@ -1042,6 +1103,35 @@ pub async fn still_frame(source: &Path, at: f64, max_width: u32, ctx: &Ctx) -> R
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn missing_encoders_fall_back_to_built_in_ones() {
+        let have: std::collections::HashSet<String> = ["vorbis", "opus", "aac"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+        let mut args: Vec<String> = ["-i", "in.wav", "-c:a", "libvorbis", "-q:a", "5", "out.ogg"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+        super::adapt_encoders(&mut args, &have);
+        assert_eq!(args[3], "vorbis");
+        assert_eq!(&args[4..8], ["-strict", "-2", "-ac", "2"]);
+        assert_eq!(args.last().unwrap(), "out.ogg");
+        // Encoders the build has, and unknown builds, are left alone.
+        let mut aac: Vec<String> = ["-c:a", "aac", "o.m4a"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+        super::adapt_encoders(&mut aac, &have);
+        assert_eq!(aac, ["-c:a", "aac", "o.m4a"]);
+        let mut x: Vec<String> = ["-c:a", "libopus", "o.opus"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+        super::adapt_encoders(&mut x, &Default::default());
+        assert_eq!(x[1], "libopus");
+    }
+
     use super::*;
 
     #[test]
