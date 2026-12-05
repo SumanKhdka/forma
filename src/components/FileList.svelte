@@ -44,7 +44,7 @@
   li { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 6px 0 10px; border-radius: 9px; background: var(--panel); border: 1px solid var(--line); }
   .ordered li { cursor: grab; }
   li.dragging { opacity: 0.5; }
-  .fam { color: var(--indigo); display: grid; }
+  .fam { color: var(--brand); display: grid; }
   .grip { color: var(--faint); display: grid; }
   .n { font-size: 11px; font-weight: 700; color: var(--faint); width: 14px; text-align: right; }
 </style>

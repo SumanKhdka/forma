@@ -2,7 +2,7 @@
   /** Draw rectangles over a picture. Regions are fractions (0…1) of the picture, top-left origin. */
   import type { Region } from "../lib/api";
 
-  let { src, regions = $bindable(), multi = false, aspect = null, tint = "rgba(90,75,255,0.22)", children }:
+  let { src, regions = $bindable(), multi = false, aspect = null, tint = "rgba(250, 100, 3, 0.22)", children }:
     { src: string; regions: Region[]; multi?: boolean; aspect?: number | null; tint?: string; children?: import("svelte").Snippet } = $props();
 
   let frame: HTMLDivElement | undefined = $state();

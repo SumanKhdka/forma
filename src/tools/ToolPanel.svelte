@@ -103,9 +103,9 @@
   .ic { width: 42px; height: 42px; border-radius: 12px; background: var(--glow); color: white; display: grid; place-items: center; flex-shrink: 0; }
   .files { display: flex; flex-direction: column; gap: 8px; }
   .empty { padding: 26px; border-radius: 12px; border: 2px dashed var(--line-strong); background: var(--panel); color: var(--muted); cursor: pointer; }
-  .empty:hover { border-color: var(--indigo); }
+  .empty:hover { border-color: var(--brand); }
   .form { display: flex; flex-direction: column; gap: 14px; }
   footer { position: sticky; bottom: 0; padding: 12px 0; background: linear-gradient(transparent, var(--bg) 30%); }
-  .link { border: 0; background: none; color: var(--indigo); padding: 0; cursor: pointer; font-weight: 600; }
+  .link { border: 0; background: none; color: var(--brand); padding: 0; cursor: pointer; font-weight: 600; }
   .notice :global(svg) { color: var(--warn); flex-shrink: 0; }
 </style>

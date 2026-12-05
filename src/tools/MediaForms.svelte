@@ -50,7 +50,7 @@
   let cuts = $state<number[]>([]);
   // Audio
   let loudness = $state(-16);
-  let visual = $state({ style: "wave", color: "#13b8e0", width: 1280, height: 720 });
+  let visual = $state({ style: "wave", color: "#fbb413", width: 1280, height: 720 });
   let channels = $state("mono");
   let ranges = $state<[number, number][]>([]);
   let tone = $state(true);
@@ -112,7 +112,7 @@
       <RegionCanvas src={frame} bind:regions={crop} />
     {:else}
       <div class="row"><span class="small muted">Cover with</span><Segmented bind:value={style} options={[["blur", "Blur"], ["pixelate", "Pixelate"], ["black", "Black box"]]} /></div>
-      <RegionCanvas src={frame} bind:regions={areas} multi tint={style === "black" ? "rgba(0,0,0,.85)" : "rgba(90,75,255,.3)"} />
+      <RegionCanvas src={frame} bind:regions={areas} multi tint={style === "black" ? "rgba(0,0,0,.85)" : "rgba(250, 100, 3, .3)"} />
     {/if}
   {:else}<div class="still muted">Loading frame…</div>{/if}
   {#if duration}

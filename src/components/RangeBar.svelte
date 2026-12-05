@@ -55,7 +55,7 @@
 <style>
   .range { display: flex; flex-direction: column; gap: 10px; }
   .bar { position: relative; height: 40px; border-radius: 9px; background: var(--panel-2); border: 1px solid var(--line); cursor: pointer; touch-action: none; }
-  .sel { position: absolute; top: 0; bottom: 0; background: rgba(90, 75, 255, 0.22); border-top: 2px solid var(--indigo); border-bottom: 2px solid var(--indigo); pointer-events: none; }
+  .sel { position: absolute; top: 0; bottom: 0; background: rgba(250, 100, 3, 0.22); border-top: 2px solid var(--brand); border-bottom: 2px solid var(--brand); pointer-events: none; }
   .band { position: absolute; top: 6px; bottom: 6px; background: rgba(239, 75, 92, 0.45); border-radius: 4px; pointer-events: none; }
   .mark { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--bad); pointer-events: none; }
   .playhead { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--text); pointer-events: none; }
