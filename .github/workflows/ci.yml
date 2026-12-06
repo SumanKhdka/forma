@@ -77,7 +77,7 @@ jobs:
       - run: pnpm pdfium
         shell: bash
       - run: pnpm tauri build --bundles ${{ matrix.bundles }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact }}
           path: ${{ matrix.path }}
