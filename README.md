@@ -204,4 +204,4 @@ The logo lives in [`assets/logo.png`](assets/logo.png). The app icon ([`assets/i
 
 ## License
 
-[MIT](LICENSE) © 2026 Forma contributors. The website lives in its own repository, [SumanKhdka/forma-website](https://github.com/SumanKhdka/forma-website).
+[MIT](LICENSE) © 2026 Forma contributors. Website: [forma.sumankhadka.net](https://forma.sumankhadka.net).
