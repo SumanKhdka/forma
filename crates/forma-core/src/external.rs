@@ -8,6 +8,7 @@ use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
 use tokio::process::Command;
 
 /// GUI apps don't inherit the shell PATH, so look in the usual install places too.
+#[cfg(not(windows))]
 const FOLDERS: &[&str] = &[
     "/opt/homebrew/bin",
     "/usr/local/bin",
@@ -15,6 +16,53 @@ const FOLDERS: &[&str] = &[
     "/usr/bin",
     "/snap/bin",
 ];
+
+/// Where winget, Chocolatey, Scoop and hand installs put FFmpeg and Tesseract on Windows.
+#[cfg(windows)]
+fn windows_folders() -> Vec<PathBuf> {
+    let env = |k: &str| std::env::var_os(k).map(PathBuf::from);
+    let mut out = Vec::new();
+    if let Some(local) = env("LOCALAPPDATA") {
+        out.push(local.join("Microsoft").join("WinGet").join("Links"));
+    }
+    if let Some(home) = env("USERPROFILE") {
+        out.push(home.join("scoop").join("shims"));
+    }
+    if let Some(data) = env("ProgramData") {
+        out.push(data.join("chocolatey").join("bin"));
+    }
+    for root in [env("ProgramFiles"), env("ProgramFiles(x86)")]
+        .into_iter()
+        .flatten()
+    {
+        out.push(root.join("ffmpeg").join("bin"));
+        out.push(root.join("Tesseract-OCR"));
+    }
+    out.push(PathBuf::from(r"C:\ffmpeg\bin"));
+    out
+}
+
+/// A command for a helper program. On Windows it gets no console window of its own, which would
+/// otherwise flash up for every FFmpeg run.
+pub fn command(program: impl AsRef<std::ffi::OsStr>) -> Command {
+    #[allow(unused_mut)]
+    let mut c = Command::new(program);
+    #[cfg(windows)]
+    c.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+    c
+}
+
+/// The blocking counterpart of [`command`].
+pub fn std_command(program: impl AsRef<std::ffi::OsStr>) -> std::process::Command {
+    #[allow(unused_mut)]
+    let mut c = std::process::Command::new(program);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        c.creation_flags(0x0800_0000);
+    }
+    c
+}
 
 pub fn find(name: &str, preferred: Option<&Path>) -> Option<PathBuf> {
     let exe = if cfg!(windows) {
@@ -36,7 +84,10 @@ pub fn find(name: &str, preferred: Option<&Path>) -> Option<PathBuf> {
     let mut dirs: Vec<PathBuf> = std::env::var_os("PATH")
         .map(|p| std::env::split_paths(&p).collect())
         .unwrap_or_default();
+    #[cfg(not(windows))]
     dirs.extend(FOLDERS.iter().map(PathBuf::from));
+    #[cfg(windows)]
+    dirs.extend(windows_folders());
     dirs.into_iter().map(|d| d.join(&exe)).find(|p| p.is_file())
 }
 
@@ -61,7 +112,7 @@ pub async fn run(
     ctx: &Ctx,
     mut on_line: Option<&mut (dyn FnMut(&str) + Send)>,
 ) -> Result<Outcome> {
-    let mut child = Command::new(program)
+    let mut child = command(program)
         .args(args)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())

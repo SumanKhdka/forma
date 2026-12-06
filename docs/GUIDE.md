@@ -1,6 +1,6 @@
 # Forma user guide
 
-Forma converts and edits files on your Mac. Nothing is uploaded. Your originals are never changed: every result is a new file, saved next to the original unless you choose another folder in [Settings](#settings).
+Forma converts and edits files on your Mac or Windows PC. Nothing is uploaded. Your originals are never changed: every result is a new file, saved next to the original unless you choose another folder in [Settings](#settings).
 
 - [Install](#install)
 - [Convert files in the window](#convert-files-in-the-window)
@@ -16,15 +16,22 @@ Forma converts and edits files on your Mac. Nothing is uploaded. Your originals 
 
 ## Install
 
-1. Build or download `Forma.app` (see the [README](../README.md#build-from-source)) and drag it into **Applications**.
-2. Open it. Forma shows its window and an icon in the menu bar. Closing the window keeps Forma running in the menu bar, which is what lets the drag wheel open anywhere. To exit, choose **Quit Forma** from the menu bar icon.
-3. For video and audio, install FFmpeg once:
-   ```bash
-   brew install ffmpeg
-   ```
-   Pictures, PDFs and documents work without it.
+**macOS**
+
+1. Build or download `Forma.app` (see the [README](../README.md#install)) and drag it into **Applications**.
+2. Open it. Forma shows its window and an icon in the menu bar.
+3. For video and audio, install FFmpeg once: `brew install ffmpeg`.
 
 > An unsigned build is blocked by macOS the first time you open it on another Mac. Right-click `Forma.app`, choose **Open**, then confirm.
+
+**Windows 10 / 11**
+
+1. Run `Forma_x.y.z_x64-setup.exe`. It installs for your account only, so no admin rights are needed. If SmartScreen says the publisher is unknown, choose **More info → Run anyway**.
+2. Open Forma from the Start menu. Its icon appears in the notification area by the clock. Click **^** if it's hidden.
+3. For video and audio, install FFmpeg once: `winget install Gyan.FFmpeg`.
+4. Optional, for HEIC and AVIF pictures: install **HEIF Image Extensions**, **HEVC Video Extensions** and **AV1 Video Extension** from the Microsoft Store.
+
+On both, closing the window keeps Forma running in the menu bar or notification area, which is what lets the drag wheel open anywhere. To exit, choose **Quit Forma** from that icon. Pictures, PDFs and documents work without FFmpeg.
 
 ## Convert files in the window
 
@@ -40,24 +47,27 @@ You can mix many files at once. If they are different kinds, such as a video and
 
 ![Opening the wheel while dragging a file](media/wheel.gif)
 
-You don't need to open Forma to use it. Start dragging files anywhere on your Mac, in Finder or on the desktop, then hold a key:
+You don't need to open Forma to use it. Start dragging files, then hold a key:
 
 | Hold while dragging | Wheel | What a slice does |
 |---|---|---|
-| **⇧ Shift** | Convert | Converts to that format |
-| **⌘ Command** (or **⌥⇧**) | Tools | Opens that tool with the files loaded |
-| **⌃ Control** | Quick actions | Runs the action straight away |
+| **⇧ Shift** (Windows: **Shift**) | Convert | Converts to that format |
+| **⌘ Command** or **⌥⇧** (Windows: **Ctrl**) | Tools | Opens that tool with the files loaded |
+| **⌃ Control** (Windows: **Alt**) | Quick actions | Runs the action straight away |
 
 Move onto a slice and let go. To cancel, drop outside the wheel or press **Esc**.
 
-**Keyboard wheel.** Select files in Finder and press **⌥⌘ Space**. The wheel opens for the selection and works with the keyboard:
+- **On macOS** this works for files dragged from anywhere: Finder, the desktop, or another app.
+- **On Windows** it works for files dragged from Explorer or the desktop. The wheel opens with "Reading files…" and fills in once you move the pointer, because Windows only reveals the dragged files to the window under the pointer.
+
+**Keyboard wheel.** Select files in Finder and press **⌥⌘ Space**, or select them in Explorer and press **Ctrl+Alt+Space**. The wheel opens for the selection and works with the keyboard:
 
 - **← → ↑ ↓** move between slices
 - **Enter** picks the highlighted slice
 - **Tab** switches between the convert, tools and actions wheels
 - **Esc** closes the wheel
 
-The first time you use it, macOS asks for permission for Forma to read Finder's selection. Click **Allow**.
+On macOS, the first time you use it, macOS asks for permission for Forma to read Finder's selection. Click **Allow**.
 
 ## Tools
 
@@ -98,17 +108,17 @@ Open **Tools** in the sidebar. You can also use the tool cards under **Convert**
 
 Every conversion and tool run is a job.
 
-- **Activity** in the sidebar lists everything Forma has done this session. Each job has a live progress bar, **Stop**, and buttons to open the result or show it in Finder.
+- **Activity** in the sidebar lists everything Forma has done this session. Each job has a live progress bar, **Stop**, and buttons to open the result or show it in Finder or Explorer.
 - **The progress island** is a small panel at the top of the screen. It appears while work runs, so you can follow a conversion you started from the wheel without opening Forma. Finished work stays for a few seconds with a **Show in folder** button. Failed work stays until you dismiss it, along with the reason it failed.
 
 ## Quick actions
 
-These are on the **⌃ Control** wheel and at the bottom of the **Convert** page:
+These are on the quick actions wheel (**⌃ Control**, or **Alt** on Windows) and at the bottom of the **Convert** page:
 
 | Action | What it does |
 |---|---|
-| **Show in folder** | Reveals the files in Finder |
-| **Copy files** | Copies the files so you can paste them anywhere |
+| **Show in folder** | Reveals the files in Finder or Explorer |
+| **Copy files** | Copies the files themselves, so pasting in Finder or Explorer makes copies |
 | **Copy paths** | Copies the full paths as text |
 | **Duplicate** | Makes a copy next to each file |
 | **SHA-256** | Calculates checksums and copies them to the clipboard |
@@ -124,9 +134,10 @@ These are on the **⌃ Control** wheel and at the bottom of the **Convert** page
 | **Jobs at once** | How many files are processed at the same time. |
 | **Drag gestures** | Turns the drag wheel on or off. |
 | **Ignore drags from** | Apps where the wheel should never open (one bundle identifier per line, for example `com.apple.Photos`). |
-| **Shortcut** | The key for the keyboard wheel (default ⌥⌘ Space). |
+| **Ignore drags from** (note) | On Windows, list program names such as `photos.exe` instead of bundle identifiers. |
+| **Shortcut** | The key for the keyboard wheel (default ⌥⌘ Space on macOS, Ctrl+Alt+Space on Windows). |
 | **Progress island** | Shows or hides the panel at the top of the screen. |
-| **Open window at launch** | Otherwise Forma starts quietly in the menu bar. |
+| **Open window at launch** | Otherwise Forma starts quietly in the menu bar or notification area. |
 | **Helpers** | Shows whether FFmpeg, the PDF renderer and text recognition are available, and where FFmpeg is. |
 
 ## Supported formats
@@ -150,8 +161,10 @@ There are 251 conversion routes in all. Some of the less obvious ones:
 
 | Problem | Fix |
 |---|---|
-| Video or audio options are greyed out | Install FFmpeg (`brew install ffmpeg`). If it lives somewhere unusual, set its location in **Settings → Helpers**. |
-| The wheel doesn't open while dragging | Check **Settings → Drag gestures**. Make sure the app you're dragging from isn't listed in **Ignore drags from**. Forma must be running: look for its icon in the menu bar. |
-| ⌥⌘ Space does nothing | Allow Forma to control Finder: **System Settings → Privacy & Security → Automation → Forma → Finder**. Also check that no other app uses the same shortcut. |
+| Video or audio options are greyed out | Install FFmpeg (`brew install ffmpeg`, or `winget install Gyan.FFmpeg` on Windows). If it lives somewhere unusual, set its location in **Settings → Helpers**. |
+| The wheel doesn't open while dragging | Check **Settings → Drag gestures**. Make sure the app you're dragging from isn't listed in **Ignore drags from**. Forma must be running: look for its icon in the menu bar or notification area. On Windows, the drag must start in Explorer or on the desktop. |
+| The selection shortcut does nothing | On Windows, click into the Explorer window first so it is in front. On macOS, allow Forma to control Finder: **System Settings → Privacy & Security → Automation → Forma → Finder**. Also check that no other app uses the same shortcut. |
 | "Forma can't be opened" on another Mac | Right-click the app, choose **Open**, then confirm. |
+| HEIC or AVIF fails on Windows | Install **HEIF Image Extensions**, **HEVC Video Extensions** and **AV1 Video Extension** from the Microsoft Store, then restart Forma. |
+| Picture → Text fails on Windows | Windows reads text in your display languages. Add a language with its "Optical character recognition" feature in **Settings → Time & language → Language & region**. |
 | A job failed | Open **Activity**. The failed file shows the reason. Fix it, then run the conversion or tool again. |

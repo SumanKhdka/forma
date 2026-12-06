@@ -11,7 +11,12 @@ concurrency:
 
 jobs:
   check:
-    runs-on: macos-latest
+    name: check (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
@@ -26,11 +31,16 @@ jobs:
           node-version: 22
           cache: pnpm
 
-      - name: Install FFmpeg
+      - name: Install FFmpeg (macOS)
+        if: runner.os == 'macOS'
         run: brew install ffmpeg
+      - name: Install FFmpeg (Windows)
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg -y --no-progress
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm pdfium
+        shell: bash
       - run: pnpm check
       - run: pnpm build
 
@@ -40,8 +50,20 @@ jobs:
 
   bundle:
     needs: check
-    runs-on: macos-latest
     if: github.event_name == 'push'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            bundles: app
+            artifact: Forma-macOS
+            path: target/release/bundle/macos/Forma.app
+          - os: windows-latest
+            bundles: nsis
+            artifact: Forma-Windows
+            path: target/release/bundle/nsis/*.exe
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -53,8 +75,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm pdfium
-      - run: pnpm tauri build --bundles app
+        shell: bash
+      - run: pnpm tauri build --bundles ${{ matrix.bundles }}
       - uses: actions/upload-artifact@v4
         with:
-          name: Forma.app
-          path: target/release/bundle/macos/Forma.app
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.path }}

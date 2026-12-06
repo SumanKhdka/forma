@@ -120,3 +120,36 @@ export const showable = new Set(["jpg", "jpeg", "png", "gif", "webp", "bmp", "sv
 
 /** A rectangle as fractions (0…1) of a picture or frame, from the top-left. */
 export interface Region { x: number; y: number; w: number; h: number }
+
+/** The desktop Forma runs on, from the webview's user agent. */
+export const platform: "mac" | "windows" | "linux" = navigator.userAgent.includes("Mac")
+  ? "mac"
+  : navigator.userAgent.includes("Windows")
+    ? "windows"
+    : "linux";
+
+/** Whether the drag wheel and the selection shortcut work here. */
+export const hasWheel = platform !== "linux";
+
+/** Wording that differs between macOS and Windows. */
+export const words = platform === "mac"
+  ? {
+      convertKey: "⇧ Shift", toolsKey: "⌘ Command", actionsKey: "⌃ Control", keysInline: "⇧, ⌘ or ⌃",
+      fileManager: "Finder", computer: "your Mac", excludeExample: "com.apple.Photos",
+      excludeHint: "One app bundle identifier per line.", ffmpegInstall: "brew install ffmpeg",
+    }
+  : {
+      convertKey: "Shift", toolsKey: "Ctrl", actionsKey: "Alt", keysInline: "Shift, Ctrl or Alt",
+      fileManager: "Explorer", computer: "your PC", excludeExample: "photos.exe",
+      excludeHint: "One program name per line, for example photos.exe.",
+      ffmpegInstall: platform === "windows" ? "winget install Gyan.FFmpeg" : "sudo apt install ffmpeg",
+    };
+
+/** "Alt+Super+Space" → "⌥⌘ Space" on macOS; unchanged elsewhere. */
+export function prettyShortcut(shortcut: string): string {
+  if (platform !== "mac") return shortcut;
+  const map: Record<string, string> = { alt: "⌥", option: "⌥", super: "⌘", cmd: "⌘", command: "⌘", cmdorctrl: "⌘", shift: "⇧", ctrl: "⌃", control: "⌃" };
+  const parts = shortcut.split("+").map((p) => p.trim());
+  const key = parts.pop() ?? "";
+  return parts.map((p) => map[p.toLowerCase()] ?? p).join("") + " " + key;
+}

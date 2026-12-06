@@ -151,7 +151,7 @@ async fn probe_with_ffmpeg(path: &Path, ctx: &Ctx) -> Result<Probe> {
     let ffmpeg = external::ffmpeg(ctx)?;
     let args = vec!["-hide_banner".into(), "-i".into(), p(path)];
     // Exits non-zero ("no output file"), which is expected; the details are on stderr.
-    let full = tokio::process::Command::new(&ffmpeg)
+    let full = external::command(&ffmpeg)
         .args(&args)
         .kill_on_drop(true)
         .output()
@@ -244,7 +244,7 @@ fn encoders(exe: &Path) -> std::sync::Arc<std::collections::HashSet<String>> {
     if let Some(known) = cache.lock().unwrap().get(exe) {
         return known.clone();
     }
-    let listed = std::process::Command::new(exe)
+    let listed = external::std_command(exe)
         .args(["-hide_banner", "-encoders"])
         .output()
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())

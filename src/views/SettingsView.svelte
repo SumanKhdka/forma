@@ -2,6 +2,7 @@
   import { open } from "@tauri-apps/plugin-dialog";
   import { openUrl } from "@tauri-apps/plugin-opener";
   import { app, saveSettings, refreshInfo } from "../lib/state.svelte";
+  import { hasWheel, words } from "../lib/api";
   import Segmented from "../components/Segmented.svelte";
   import { CircleCheck, CircleAlert, FolderOpen } from "lucide-svelte";
 
@@ -63,23 +64,23 @@
     </div>
   </div>
 
-  {#if mac}
+  {#if hasWheel}
   <div class="card group">
     <h2>Wheel</h2>
     <label class="line"><span class="label">Drag gestures</span><input type="checkbox" checked={s.gestures} onchange={(e) => saveSettings({ gestures: e.currentTarget.checked })} />
-      <span class="small muted">Hold ⇧, ⌘ or ⌃ while dragging files to open the wheel.</span></label>
+      <span class="small muted">Hold {words.keysInline} while dragging files{#if !mac} from {words.fileManager} or the desktop{/if} to open the wheel.</span></label>
     <div class="line top">
       <span class="label">Ignore drags from</span>
       <div class="grow col">
-        <textarea class="input mono" rows="3" placeholder="com.apple.Photos" bind:value={excluded}
+        <textarea class="input mono" rows="3" placeholder={words.excludeExample} bind:value={excluded}
           onblur={() => saveSettings({ excludedApps: excluded.split(/\s+/).filter(Boolean) })}></textarea>
-        <span class="small muted">One app bundle identifier per line.</span>
+        <span class="small muted">{words.excludeHint}</span>
       </div>
     </div>
     <div class="line">
       <span class="label">Shortcut</span>
-      <input class="input" style="width: 200px" bind:value={shortcut} placeholder="Alt+Super+Space" onkeydown={(e) => e.key === "Enter" && applyShortcut()} onblur={applyShortcut} />
-      <span class="small muted">Opens the wheel for the Finder selection.</span>
+      <input class="input" style="width: 200px" bind:value={shortcut} placeholder={mac ? "Alt+Super+Space" : "Ctrl+Alt+Space"} onkeydown={(e) => e.key === "Enter" && applyShortcut()} onblur={applyShortcut} />
+      <span class="small muted">Opens the wheel for the {words.fileManager} selection.</span>
     </div>
     {#if shortcutError}<p class="small" style="color: var(--bad)">{shortcutError}</p>{/if}
   </div>
@@ -103,7 +104,7 @@
       {#if s.ffmpegPath}<button class="btn small ghost" onclick={() => saveSettings({ ffmpegPath: null })}>Reset</button>{/if}
     </div>
     {#if !info.ffmpeg}
-      <p class="small muted indent">Install with <span class="mono">brew install ffmpeg</span> (macOS), <span class="mono">winget install ffmpeg</span> (Windows) or your package manager, then
+      <p class="small muted indent">Install with <span class="mono">brew install ffmpeg</span> (macOS), <span class="mono">winget install Gyan.FFmpeg</span> (Windows) or your package manager, then
         <button class="link" onclick={refreshInfo}>check again</button> · <button class="link" onclick={() => openUrl("https://ffmpeg.org/download.html")}>ffmpeg.org</button></p>
     {/if}
     <div class="line">

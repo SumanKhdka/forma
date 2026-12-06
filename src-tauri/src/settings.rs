@@ -30,7 +30,13 @@ impl Default for AppSettings {
             gestures: true,
             excluded_apps: Vec::new(),
             island: true,
-            shortcut: "Alt+Super+Space".into(),
+            // ⌥⌘Space on macOS; Windows reserves most Win-key combinations.
+            shortcut: if cfg!(target_os = "macos") {
+                "Alt+Super+Space"
+            } else {
+                "Ctrl+Alt+Space"
+            }
+            .into(),
             parallel: std::thread::available_parallelism()
                 .map(|n| n.get().clamp(2, 4))
                 .unwrap_or(2),

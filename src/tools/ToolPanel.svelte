@@ -1,6 +1,6 @@
 <script lang="ts">
   import { open } from "@tauri-apps/plugin-dialog";
-  import { api, type ToolRequest } from "../lib/api";
+  import { api, words, type ToolRequest } from "../lib/api";
   import { app, ui, formatFor, toast } from "../lib/state.svelte";
   import FileList from "../components/FileList.svelte";
   import BatchCard from "../components/BatchCard.svelte";
@@ -61,7 +61,7 @@
   </header>
 
   {#if needsFfmpeg}
-    <div class="notice"><CircleAlert size={16} /><span>{tool.name} needs FFmpeg. Install it (<span class="mono">brew install ffmpeg</span>) or locate it in <button class="link" onclick={() => (ui.page = "settings")}>Settings</button>.</span></div>
+    <div class="notice"><CircleAlert size={16} /><span>{tool.name} needs FFmpeg. Install it (<span class="mono">{words.ffmpegInstall}</span>) or locate it in <button class="link" onclick={() => (ui.page = "settings")}>Settings</button>.</span></div>
   {/if}
 
   <div class="files">

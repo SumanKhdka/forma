@@ -206,13 +206,25 @@ fn wheel(app: &AppHandle) -> Option<WebviewWindow> {
     app.get_webview_window(WHEEL)
 }
 
+/// The monitor containing a point in logical coordinates. (`monitor_from_point` takes physical
+/// pixels on Windows, which differ on scaled displays.)
+fn monitor_at(app: &AppHandle, at: (f64, f64)) -> Option<tauri::Monitor> {
+    app.available_monitors()
+        .unwrap_or_default()
+        .into_iter()
+        .find(|m| {
+            let s = m.scale_factor();
+            let (x, y) = (m.position().x as f64 / s, m.position().y as f64 / s);
+            let (w, h) = (m.size().width as f64 / s, m.size().height as f64 / s);
+            at.0 >= x && at.1 >= y && at.0 < x + w && at.1 < y + h
+        })
+        .or_else(|| app.primary_monitor().ok().flatten())
+}
+
 fn place_wheel(app: &AppHandle, w: &WebviewWindow, center: (f64, f64), side: f64) {
     // Keep the whole wheel on the screen under the pointer.
     let (mut x, mut y) = (center.0 - side / 2.0, center.1 - side / 2.0);
-    if let Ok(Some(m)) = app
-        .monitor_from_point(center.0, center.1)
-        .or_else(|_| w.current_monitor())
-    {
+    if let Some(m) = monitor_at(app, center).or_else(|| w.current_monitor().ok().flatten()) {
         let s = m.scale_factor();
         let (mx, my) = (m.position().x as f64 / s, m.position().y as f64 / s);
         let (mw, mh) = (m.size().width as f64 / s, m.size().height as f64 / s);
@@ -254,7 +266,9 @@ pub fn show_wheel(
         } else {
             #[cfg(target_os = "macos")]
             crate::macos::order_front(&w);
-            #[cfg(not(target_os = "macos"))]
+            #[cfg(windows)]
+            crate::win::order_front(&w);
+            #[cfg(not(any(target_os = "macos", windows)))]
             let _ = w.show();
         }
     });
@@ -325,7 +339,9 @@ pub fn show_island(app: &AppHandle) {
         place_island(&app2, &w);
         #[cfg(target_os = "macos")]
         crate::macos::order_front(&w);
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(windows)]
+        crate::win::order_front(&w);
+        #[cfg(not(any(target_os = "macos", windows)))]
         let _ = w.show();
     });
 }
@@ -339,17 +355,14 @@ pub fn place_island(app: &AppHandle, w: &WebviewWindow) {
         .unwrap_or((400.0, 96.0));
     #[cfg(target_os = "macos")]
     let at = crate::macos::mouse_location(app);
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(windows)]
+    let at = crate::win::mouse_location(app);
+    #[cfg(not(any(target_os = "macos", windows)))]
     let at = app
         .cursor_position()
         .map(|p| (p.x, p.y))
         .unwrap_or((0.0, 0.0));
-    let monitor = app
-        .monitor_from_point(at.0, at.1)
-        .ok()
-        .flatten()
-        .or_else(|| app.primary_monitor().ok().flatten());
-    if let Some(m) = monitor {
+    if let Some(m) = monitor_at(app, at) {
         let s = m.scale_factor();
         let (mx, mw) = (m.position().x as f64 / s, m.size().width as f64 / s);
         let top = m.work_area().position.y as f64 / s;

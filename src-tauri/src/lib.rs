@@ -4,6 +4,8 @@ mod jobs;
 #[cfg(target_os = "macos")]
 mod macos;
 mod settings;
+#[cfg(windows)]
+mod win;
 mod windows;
 
 use base64::Engine;
@@ -165,7 +167,9 @@ fn quick_action(app: &AppHandle, id: &str, files: Vec<PathBuf>) -> CmdResult<()>
         "copyFiles" => {
             #[cfg(target_os = "macos")]
             macos::copy_files(&files);
-            #[cfg(not(target_os = "macos"))]
+            #[cfg(windows)]
+            win::copy_files(&files);
+            #[cfg(not(any(target_os = "macos", windows)))]
             app.clipboard()
                 .write_text(
                     files
@@ -387,7 +391,21 @@ fn wheel_for_selection(app: &AppHandle) {
             windows::show_wheel(&app, files, "convert", at, true);
         });
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(windows)]
+    {
+        // Read the selection before anything of Forma's comes to the front.
+        let app = app.clone();
+        let at = win::mouse_location(&app);
+        std::thread::spawn(move || {
+            let files = win::explorer_selection();
+            if files.is_empty() {
+                windows::show_main(&app);
+            } else {
+                windows::show_wheel(&app, files, "convert", at, true);
+            }
+        });
+    }
+    #[cfg(not(any(target_os = "macos", windows)))]
     windows::show_main(app);
 }
 
@@ -405,8 +423,12 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
     let wheel = MenuItem::with_id(
         app,
         "wheel",
-        "Convert Finder Selection…",
-        cfg!(target_os = "macos"),
+        if cfg!(windows) {
+            "Convert Explorer Selection…"
+        } else {
+            "Convert Finder Selection…"
+        },
+        cfg!(any(target_os = "macos", windows)),
         None::<&str>,
     )?;
     let activity = MenuItem::with_id(app, "activity", "Show Activity", true, None::<&str>)?;
@@ -414,7 +436,7 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
         app,
         "gestures",
         "Drag Gestures",
-        cfg!(target_os = "macos"),
+        cfg!(any(target_os = "macos", windows)),
         gestures,
         None::<&str>,
     )?;
@@ -434,10 +456,18 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
             &quit,
         ],
     )?;
-    let icon = tauri::image::Image::from_bytes(include_bytes!("../icons/tray.png"))?;
-    TrayIconBuilder::with_id("forma")
-        .icon_templated(icon)
-        .tooltip("Forma")
+    let tray = TrayIconBuilder::with_id("forma");
+    // macOS tints a one-colour template icon to suit the menu bar; elsewhere use the full icon.
+    #[cfg(target_os = "macos")]
+    let tray = tray.icon_templated(tauri::image::Image::from_bytes(include_bytes!(
+        "../icons/tray.png"
+    ))?);
+    #[cfg(not(target_os = "macos"))]
+    let tray = match app.default_window_icon() {
+        Some(icon) => tray.icon(icon.clone()),
+        None => tray,
+    };
+    tray.tooltip("Forma")
         .menu(&menu)
         .show_menu_on_left_click(true)
         .on_menu_event(move |app, event| match event.id.as_ref() {
@@ -501,7 +531,7 @@ pub fn run() {
             forma_core::picture::set_ocr_hook(macos::recognize_text);
             let jobs = Arc::new(jobs::Jobs::new(handle.clone(), settings.parallel));
             let shortcut = settings.shortcut.clone();
-            let show_main = settings.open_at_launch || !cfg!(target_os = "macos");
+            let show_main = settings.open_at_launch || !cfg!(any(target_os = "macos", windows));
             app.manage(State {
                 settings: Mutex::new(settings),
                 settings_path,
@@ -518,6 +548,8 @@ pub fn run() {
             }
             #[cfg(target_os = "macos")]
             macos::watch_gestures(handle.clone());
+            #[cfg(windows)]
+            win::watch_gestures(handle.clone());
 
             let files = files_from_args(&std::env::args().collect::<Vec<_>>());
             if !files.is_empty() {
@@ -536,6 +568,15 @@ pub fn run() {
             {
                 api.prevent_close();
                 let _ = window.hide();
+            }
+            // On Windows the dragged files are only revealed once the drag reaches the wheel.
+            if let WindowEvent::DragDrop(tauri::DragDropEvent::Enter { paths, .. }) = event
+                && window.label() == windows::WHEEL
+            {
+                let files: Vec<PathBuf> = paths.iter().filter(|p| p.is_file()).cloned().collect();
+                if !files.is_empty() {
+                    windows::update_wheel_files(window.app_handle(), files);
+                }
             }
             if let WindowEvent::Focused(false) = event
                 && window.label() == windows::WHEEL

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Install problems or warnings
+    url: https://forma.sumankhadka.net/install
+    about: Fixes for "unidentified developer", "damaged" and SmartScreen warnings.
+  - name: User guide
+    url: https://github.com/SumanKhdka/forma/blob/main/docs/GUIDE.md
+    about: How every feature works, plus troubleshooting.
+  - name: Report a security vulnerability
+    url: https://github.com/SumanKhdka/forma/security/advisories/new
+    about: Please report security issues privately, not as a public issue.
