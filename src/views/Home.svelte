@@ -1,6 +1,6 @@
 <script lang="ts">
   import { open } from "@tauri-apps/plugin-dialog";
-  import { api, type FormatInfo } from "../lib/api";
+  import { api, hasWheel, prettyShortcut, words, type FormatInfo } from "../lib/api";
   import { app, ui, addFiles, formatById, openTool, toast } from "../lib/state.svelte";
   import FileList from "../components/FileList.svelte";
   import BatchCard from "../components/BatchCard.svelte";
@@ -40,7 +40,7 @@
 <section class="page">
   <header>
     <h1>Convert</h1>
-    <p class="muted">Drop files anywhere in this window{#if navigator.userAgent.includes("Mac")} — or hold <kbd>⇧</kbd> while dragging files anywhere on your Mac to open the wheel{/if}.</p>
+    <p class="muted">Drop files anywhere in this window{#if hasWheel} — or hold <kbd>{words.convertKey}</kbd> while dragging files anywhere on {words.computer} to open the wheel{/if}.</p>
   </header>
 
   {#if !ui.files.length}
@@ -50,12 +50,12 @@
       <p class="muted">Pictures, video, audio, PDFs, documents and subtitles — {app.catalog?.formats.length} formats.</p>
       <span class="btn">Choose files…</span>
     </button>
-    {#if navigator.userAgent.includes("Mac")}
+    {#if hasWheel}
     <div class="hints">
-      <div class="card hint"><kbd>⇧ Shift</kbd><span>Convert wheel</span></div>
-      <div class="card hint"><kbd>⌘ Command</kbd><span>Tools wheel</span></div>
-      <div class="card hint"><kbd>⌃ Control</kbd><span>Quick actions</span></div>
-      <div class="card hint"><kbd>⌥⌘ Space</kbd><span>Wheel for Finder selection</span></div>
+      <div class="card hint"><kbd>{words.convertKey}</kbd><span>Convert wheel</span></div>
+      <div class="card hint"><kbd>{words.toolsKey}</kbd><span>Tools wheel</span></div>
+      <div class="card hint"><kbd>{words.actionsKey}</kbd><span>Quick actions</span></div>
+      <div class="card hint"><kbd>{prettyShortcut(app.settings?.shortcut ?? "")}</kbd><span>Wheel for {words.fileManager} selection</span></div>
     </div>
     {/if}
   {:else}

@@ -1,6 +1,7 @@
 //! End-to-end: builds a fixture in every format, runs every conversion route and every tool, and
-//! checks each produced a readable result. Media routes need FFmpeg; HEIC needs macOS; PDF
-//! rendering needs PDFium (scripts/fetch-pdfium.sh). Missing helpers skip their routes loudly.
+//! checks each produced a readable result. Media routes need FFmpeg; HEIC (and reading AVIF) need
+//! the system's codecs (macOS, or Windows with the HEIF/AV1 extensions); PDF rendering needs
+//! PDFium (scripts/fetch-pdfium.sh). Missing helpers skip their routes loudly.
 
 use forma_core::pdf::{Mark, Pick};
 use forma_core::picture::{Region, Turn};
@@ -13,6 +14,7 @@ struct Kit {
     dir: tempfile::TempDir,
     ffmpeg: bool,
     heic: bool,
+    avif: bool,
     pdfium: bool,
     ocr: bool,
 }
@@ -31,6 +33,9 @@ impl Kit {
             return false;
         }
         if (from == Format::Heic || to == Format::Heic) && !self.heic {
+            return false;
+        }
+        if from == Format::Avif && !self.avif {
             return false;
         }
         if from.family() == Family::Page && to.family() == Family::Picture && !self.pdfium {
@@ -183,13 +188,16 @@ fn kit() -> Kit {
     let kit = Kit {
         dir: tempfile::tempdir().unwrap(),
         ffmpeg: external::find("ffmpeg", None).is_some(),
-        heic: cfg!(target_os = "macos"),
+        heic: forma_core::picture::can_read(Format::Heic)
+            && forma_core::picture::can_write(Format::Heic),
+        avif: forma_core::picture::can_read(Format::Avif),
         pdfium,
-        ocr: external::find("tesseract", None).is_some() && pdfium,
+        ocr: forma_core::picture::can_recognize_text() && pdfium,
     };
     for (name, ok) in [
         ("FFmpeg", kit.ffmpeg),
         ("HEIC", kit.heic),
+        ("Reading AVIF", kit.avif),
         ("PDFium", kit.pdfium),
         ("OCR", kit.ocr),
     ] {

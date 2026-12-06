@@ -7,6 +7,7 @@ use image::{DynamicImage, GenericImageView, ImageReader, Rgb, RgbImage, Rgba, Rg
 use serde::{Deserialize, Serialize};
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
+#[cfg(not(windows))]
 use std::process::Command;
 use std::sync::OnceLock;
 
@@ -19,17 +20,49 @@ pub fn load(path: &Path) -> Result<DynamicImage> {
             if let Ok(img) = decode(path) {
                 return Ok(img);
             }
-            return via_sips(path);
+            return via_system(path);
         }
         _ => {}
     }
     decode(path).or_else(|e| {
-        if cfg!(target_os = "macos") {
-            via_sips(path)
+        if cfg!(any(target_os = "macos", windows)) {
+            via_system(path).map_err(|_| e)
         } else {
             Err(e)
         }
     })
+}
+
+/// Whether this machine can read `format`. HEIC and AVIF rely on the system's codecs: built in on
+/// macOS, and the HEIF / AV1 extensions from the Microsoft Store on Windows.
+pub fn can_read(format: Format) -> bool {
+    match format {
+        Format::Heic | Format::Avif => system_codecs(),
+        _ => true,
+    }
+}
+
+/// Whether this machine can write `format` (HEIC needs the system's encoder).
+pub fn can_write(format: Format) -> bool {
+    match format {
+        Format::Heic => system_codecs(),
+        _ => true,
+    }
+}
+
+fn system_codecs() -> bool {
+    #[cfg(windows)]
+    return crate::wincodec::heif_available();
+    #[cfg(not(windows))]
+    return sips().is_some();
+}
+
+/// Reads a picture with the operating system's own codecs.
+fn via_system(path: &Path) -> Result<DynamicImage> {
+    #[cfg(windows)]
+    return crate::wincodec::read(path);
+    #[cfg(not(windows))]
+    return via_sips(path);
 }
 
 fn decode(path: &Path) -> Result<DynamicImage> {
@@ -89,12 +122,14 @@ pub fn load_svg(path: &Path, longest: u32) -> Result<DynamicImage> {
     Ok(DynamicImage::ImageRgba8(rgba))
 }
 
+#[cfg(not(windows))]
 fn sips() -> Option<PathBuf> {
     let p = PathBuf::from("/usr/bin/sips");
-    p.is_file().then_some(p)
+    (cfg!(target_os = "macos") && p.is_file()).then_some(p)
 }
 
 /// macOS's built-in converter reads HEIC/AVIF and anything else ImageIO knows.
+#[cfg(not(windows))]
 fn via_sips(path: &Path) -> Result<DynamicImage> {
     let sips = sips().ok_or_else(|| {
         Error::msg(format!(
@@ -204,8 +239,11 @@ pub fn save(img: &DynamicImage, path: &Path, format: Format, settings: &Settings
         Format::Gif => DynamicImage::ImageRgba8(img.to_rgba8())
             .save_with_format(path, image::ImageFormat::Gif)?,
         Format::Ico => icon_canvas(img).save_with_format(path, image::ImageFormat::Ico)?,
+        #[cfg(windows)]
+        Format::Heic => crate::wincodec::write_heic(img, path, q)?,
+        #[cfg(not(windows))]
         Format::Heic => {
-            let sips = sips().ok_or_else(|| Error::msg("Saving HEIC needs macOS."))?;
+            let sips = sips().ok_or_else(|| Error::msg("Saving HEIC needs macOS or Windows."))?;
             let dir = tempfile::tempdir()?;
             let png = dir.path().join("frame.png");
             img.save_with_format(&png, image::ImageFormat::Png)?;
@@ -240,7 +278,7 @@ pub fn save(img: &DynamicImage, path: &Path, format: Format, settings: &Settings
 pub fn edit_target(source: &Path, wants_alpha: bool) -> Format {
     match Format::detect(source) {
         Some(Format::Svg) | Some(Format::Ico) | None => Format::Png,
-        Some(Format::Heic) if sips().is_none() => Format::Png,
+        Some(Format::Heic) if !can_write(Format::Heic) => Format::Png,
         Some(f) if wants_alpha && !f.keeps_alpha() => Format::Png,
         Some(f) if f.family() == crate::Family::Picture => f,
         _ => Format::Png,
@@ -252,23 +290,44 @@ pub fn edit_target(source: &Path, wants_alpha: bool) -> Format {
 type OcrHook = dyn Fn(&Path) -> Result<String> + Send + Sync;
 static OCR: OnceLock<Box<OcrHook>> = OnceLock::new();
 
-/// The desktop shell installs the platform's recogniser (Apple Vision on macOS).
+/// The desktop shell installs the platform's recogniser (Apple Vision on macOS). Windows uses its
+/// built-in recogniser here; elsewhere Tesseract.
 pub fn set_ocr_hook(hook: impl Fn(&Path) -> Result<String> + Send + Sync + 'static) {
     let _ = OCR.set(Box::new(hook));
+}
+
+/// Whether pictures can be turned into text on this machine.
+pub fn can_recognize_text() -> bool {
+    #[cfg(windows)]
+    if crate::wincodec::ocr_available() {
+        return true;
+    }
+    OCR.get().is_some() || crate::external::find("tesseract", None).is_some()
 }
 
 pub fn recognize_text(path: &Path) -> Result<String> {
     if let Some(hook) = OCR.get() {
         return hook(path);
     }
+    #[cfg(windows)]
+    if crate::wincodec::ocr_available() {
+        return crate::wincodec::recognize_text(path);
+    }
     let tesseract = crate::external::find("tesseract", None).ok_or_else(|| {
-        Error::msg("Reading text from pictures needs Tesseract (brew install tesseract).")
+        Error::msg(if cfg!(windows) {
+            "Reading text from pictures needs a Windows OCR language (Settings → Time & language → Language) or Tesseract."
+        } else {
+            "Reading text from pictures needs Tesseract (brew install tesseract)."
+        })
     })?;
     // Tesseract reads common formats only; hand it a PNG.
     let dir = tempfile::tempdir()?;
     let png = dir.path().join("page.png");
     load(path)?.save_with_format(&png, image::ImageFormat::Png)?;
-    let out = Command::new(tesseract).arg(&png).arg("stdout").output()?;
+    let out = crate::external::std_command(tesseract)
+        .arg(&png)
+        .arg("stdout")
+        .output()?;
     if !out.status.success() {
         return Err(Error::msg("Tesseract couldn't read the picture."));
     }

@@ -18,6 +18,8 @@ pub mod media;
 pub mod pdf;
 pub mod picture;
 pub mod tools;
+#[cfg(windows)]
+mod wincodec;
 
 pub use context::{Ctx, Settings};
 pub use error::{Error, Result};
