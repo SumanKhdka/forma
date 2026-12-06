@@ -3,6 +3,7 @@ name = "forma"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 description = "Drop files, get them back in any format"
 default-run = "forma"
 

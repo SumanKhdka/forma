@@ -6,7 +6,9 @@ use crate::{Ctx, Format};
 use image::{DynamicImage, GenericImageView, ImageReader, Rgb, RgbImage, Rgba, RgbaImage};
 use serde::{Deserialize, Serialize};
 use std::io::Cursor;
-use std::path::{Path, PathBuf};
+use std::path::Path;
+#[cfg(not(windows))]
+use std::path::PathBuf;
 #[cfg(not(windows))]
 use std::process::Command;
 use std::sync::OnceLock;

@@ -99,7 +99,7 @@ pub fn write_heic(img: &DynamicImage, path: &Path, quality: u8) -> Result<()> {
     let (w, h) = rgba.dimensions();
     // WIC encoders take BGRA.
     let mut bgra = rgba.into_raw();
-    for px in bgra.chunks_exact_mut(4) {
+    for px in bgra.as_chunks_mut::<4>().0 {
         px.swap(0, 2);
     }
     unsafe {

@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/icon.png" width="128" alt="Forma icon"></p>
 
 <h1 align="center">Forma</h1>
-<p align="center"><b>Drop files, get them back in any format.</b><br>A fast, private file converter and toolbox for the Mac, built with Rust and Tauri.</p>
+<p align="center"><b>Drop files, get them back in any format.</b><br>A fast, private file converter and toolbox for macOS and Windows, built with Rust and Tauri.</p>
 
 <p align="center">
   <a href="docs/GUIDE.md"><b>User guide</b></a> ·
@@ -20,7 +20,7 @@ Forma converts pictures, video, audio, PDFs, documents and subtitles. It also ha
 
 ![Converting a picture in the Forma window](docs/media/convert.gif)
 
-**Convert from anywhere.** Hold ⇧ while dragging files and the wheel opens under your cursor. Hold ⌘ instead for tools, or ⌃ for quick actions.
+**Convert from anywhere.** Hold Shift while dragging files and the wheel opens under your cursor. For tools, hold ⌘ (Ctrl on Windows); for quick actions, hold ⌃ (Alt on Windows).
 
 ![The drag wheel](docs/media/wheel.gif)
 
@@ -32,11 +32,17 @@ Every feature is explained step by step in the **[user guide](docs/GUIDE.md)**.
 
 ## Install
 
-1. Download `Forma.app` from the latest CI build (Actions → CI → **Forma.app** artifact), or [build it yourself](#build-from-source).
-2. Move `Forma.app` into **Applications** and open it. On a Mac that didn't build it, right-click the app and choose **Open** the first time.
-3. For video and audio, install FFmpeg: `brew install ffmpeg`.
+Download the latest build from **Actions → CI → latest run on `main`**, or [build it yourself](#build-from-source).
 
-Forma lives in the menu bar. Closing the window keeps it running, so the drag wheel works anywhere.
+| | macOS 12 or later | Windows 10 / 11 |
+|---|---|---|
+| Download | **Forma-macOS** (`Forma.app`) | **Forma-Windows** (`Forma_x.y.z_x64-setup.exe`) |
+| Install | Move `Forma.app` into **Applications**. The first time, right-click it and choose **Open**. | Run the installer. No admin rights are needed. If SmartScreen warns about an unknown publisher, choose **More info → Run anyway**. |
+| Video and audio | `brew install ffmpeg` | `winget install Gyan.FFmpeg` |
+| HEIC / AVIF | Built in | Install **HEIF Image Extensions**, **HEVC Video Extensions** and **AV1 Video Extension** from the Microsoft Store |
+| OCR | Built in (Apple Vision) | Built in (Windows OCR, for your Windows display languages) |
+
+Forma lives in the menu bar (macOS) or the notification area (Windows). Closing the window keeps it running, so the drag wheel works anywhere.
 
 ## Highlights
 
@@ -47,11 +53,14 @@ Forma lives in the menu bar. Closing the window keeps it running, so the drag wh
   - **Documents:** PDF, DOCX, Markdown, HTML, RTF, TXT.
   - **Subtitles:** SRT, VTT.
   - **Text via OCR:** from pictures and scanned PDFs.
-- **The wheel.** Hold a key while you drag files anywhere on your Mac, and a radial menu appears under the cursor:
-  - **⇧ Shift:** convert wheel. Drop the files on a format.
-  - **⌘ Command:** tools wheel.
-  - **⌃ Control:** quick actions (show in folder, copy, duplicate, SHA-256, ZIP).
-  - **⌥⌘ Space:** opens the wheel for the current Finder selection.
+- **The wheel.** Hold a key while you drag files, and a radial menu appears under the cursor. On macOS this works anywhere; on Windows, for drags from Explorer or the desktop.
+
+  | Wheel | macOS | Windows |
+  |---|---|---|
+  | Convert: drop the files on a format | ⇧ Shift | Shift |
+  | Tools | ⌘ Command | Ctrl |
+  | Quick actions: show in folder, copy, duplicate, SHA-256, ZIP | ⌃ Control | Alt |
+  | Wheel for the selected files | ⌥⌘ Space (Finder) | Ctrl+Alt+Space (Explorer) |
 - **Progress island.** A small panel at the top of the screen shows running work. You can stop work from it or reveal the results.
 - **26 tools:**
 
@@ -68,7 +77,8 @@ Forma lives in the menu bar. Closing the window keeps it running, so the drag wh
 ```
 forma/
 ├─ crates/forma-core/   Pure Rust engines, no UI. Every conversion and tool lives here.
-│  ├─ picture.rs        image, imageproc, webp, resvg; sips for HEIC/AVIF on macOS
+│  ├─ picture.rs        image, imageproc, webp, resvg; system codecs for HEIC/AVIF
+│  ├─ wincodec.rs       Windows: WIC (HEIC/AVIF) and Windows.Media.Ocr
 │  ├─ media.rs          FFmpeg / ffprobe runner with live progress and cancellation
 │  ├─ pdf.rs            PDFium (render, text) + lopdf (merge, split, markup, writing)
 │  ├─ document.rs       DOCX / HTML / Markdown / RTF / TXT model, readers and writers
@@ -77,7 +87,8 @@ forma/
 ├─ src-tauri/           Tauri 2 shell: job queue, windows, tray, gestures, settings
 │  ├─ jobs.rs           bounded-parallel queue, progress events, cancellation
 │  ├─ windows.rs        main window, wheel and island (transparent, non-activating)
-│  └─ macos.rs          drag gesture watcher, Finder selection, Apple Vision OCR
+│  ├─ macos.rs          macOS: drag gesture watcher, Finder selection, Apple Vision OCR
+│  └─ win/              Windows: drag gesture watcher, Explorer selection, clipboard files
 └─ src/                 Svelte 5 + TypeScript UI (main window, wheel, island, tool editors)
 ```
 
@@ -85,14 +96,15 @@ Design choices:
 
 - **The engine crate knows nothing about the UI.** The shell only schedules work and shows progress, so all of the conversion logic can be tested with plain `cargo test`.
 - **Work runs as jobs.** Each job is a batch of files run on the Tokio runtime. A semaphore limits how many run at once, and you set that limit in Settings. FFmpeg reports progress through `-progress pipe:1`. Cancelling a job kills the child process and deletes any half-written output.
-- **OCR uses Apple Vision on macOS.** This needs no extra install. Elsewhere, Forma falls back to `tesseract`.
+- **OCR and HEIC use the operating system.** Apple Vision and ImageIO on macOS; Windows.Media.Ocr and WIC on Windows. Nothing extra is bundled. On Linux, Forma falls back to `tesseract`.
 - **PDFium is bundled.** It renders pages and extracts text, so PDF to picture and PDF to text work without system dependencies.
 
 ## Requirements
 
 - Rust 1.85 or newer (edition 2024), Node 20 or newer, and [pnpm](https://pnpm.io).
-- [FFmpeg](https://ffmpeg.org) (with `ffprobe`) on your `PATH`, for video and audio. On macOS: `brew install ffmpeg`. Forma looks in Homebrew's folders too, so it also works when launched from Finder.
-- Optional: `tesseract`, for OCR off macOS.
+- [FFmpeg](https://ffmpeg.org) (with `ffprobe`), for video and audio. macOS: `brew install ffmpeg`. Windows: `winget install Gyan.FFmpeg`. Forma also looks in Homebrew, winget, Chocolatey and Scoop folders, so it works without a terminal `PATH`. If FFmpeg lacks an encoder (some slim builds miss libvorbis or libopus), Forma uses FFmpeg's built-in one.
+- Windows: the [WebView2 runtime](https://developer.microsoft.com/microsoft-edge/webview2/) (preinstalled on Windows 11) and, to build, the Visual Studio C++ build tools.
+- Optional on Linux: `tesseract`, for OCR.
 
 ## Build from source
 
@@ -100,7 +112,7 @@ Design choices:
 pnpm install
 pnpm pdfium          # downloads PDFium into src-tauri/resources/pdfium
 pnpm tauri dev       # run in development
-pnpm tauri build     # produce Forma.app / .dmg (or .msi / .AppImage elsewhere)
+pnpm tauri build     # Forma.app + .dmg on macOS; setup .exe (NSIS) + .msi on Windows
 ```
 
 Tests:
@@ -112,9 +124,10 @@ pnpm check                   # svelte-check / TypeScript
 
 The end-to-end test needs FFmpeg and PDFium. Without them, it skips the routes that use them and says so.
 
-### macOS permissions
+### Permissions
 
-The drag gestures read the system drag pasteboard and the modifier keys, which needs no special permission. The **⌥⌘ Space** shortcut asks Finder for its selection, so macOS will ask once for Automation access to Finder.
+- **macOS:** The drag gestures read the system drag pasteboard and the modifier keys, which needs no special permission. The **⌥⌘ Space** shortcut asks Finder for its selection, so macOS asks once for Automation access to Finder.
+- **Windows:** Nothing to grant. The gesture watcher reads the mouse and keyboard state, and the dragged files arrive when the drag reaches the wheel. The selection shortcut reads Explorer's selection through the Shell's scripting interface.
 
 ## Brand
 
