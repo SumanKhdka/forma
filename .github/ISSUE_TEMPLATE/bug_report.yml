@@ -1,0 +1,59 @@
+name: Bug report
+description: Something is not working as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for the report. Please check the [user guide troubleshooting](https://github.com/SumanKhdka/forma/blob/main/docs/GUIDE.md#troubleshooting) and the [install guide](https://forma.sumankhadka.net/install) first.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Drop a .heic file on the window
+        2. Choose JPEG
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [macOS, Windows 11, Windows 10, Other]
+    validations:
+      required: true
+  - type: input
+    id: osversion
+    attributes:
+      label: OS version
+      placeholder: macOS 15.1, Windows 11 23H2
+  - type: input
+    id: version
+    attributes:
+      label: Forma version
+      placeholder: "0.1.0 (shown at the bottom of the sidebar)"
+    validations:
+      required: true
+  - type: input
+    id: ffmpeg
+    attributes:
+      label: FFmpeg version (for video or audio problems)
+      placeholder: "ffmpeg -version"
+  - type: textarea
+    id: files
+    attributes:
+      label: Files involved
+      description: The format and size of the files. Do not attach private files; a small sample that reproduces the problem is ideal.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error message or Activity details
+      description: Open Activity in Forma and copy the failure reason.
+      render: text

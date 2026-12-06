@@ -6,3 +6,5 @@ src-tauri/resources/pdfium/
 *.log
 .DS_Store
 .vite/
+# The marketing website lives in its own repository (SumanKhdka/forma-website)
+/forma-website/
