@@ -10,6 +10,8 @@ Thanks for helping make Forma better. This guide gets you from zero to a pull re
 - **Improve the docs.** The [user guide](docs/GUIDE.md) and this repository's README are plain Markdown.
 - **Test on your hardware.** Windows and macOS combinations vary, so reports from different setups are valuable.
 
+New here? Read the [contributor guide](docs/CONTRIBUTOR_GUIDE.md) for the architecture and step-by-step recipes for adding a route, a format or a tool.
+
 For anything larger than a small fix, please open an issue first so we can agree on the approach before you spend time on it.
 
 ## Set up

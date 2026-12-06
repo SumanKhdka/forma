@@ -175,6 +175,7 @@ Design choices:
 Contributions are welcome: bug reports, fixes, new conversion routes, tools, translations of the guide, and ideas.
 
 - Read **[CONTRIBUTING.md](CONTRIBUTING.md)** for setup, checks and the pull request process.
+- New to the codebase? The **[contributor guide](docs/CONTRIBUTOR_GUIDE.md)** explains the architecture and how to add a route, format or tool.
 - Look for issues labelled [`good first issue`](https://github.com/SumanKhdka/forma/labels/good%20first%20issue).
 - Found a bug? [Open an issue](https://github.com/SumanKhdka/forma/issues/new/choose).
 - Found a security problem? Follow **[SECURITY.md](SECURITY.md)** instead of opening a public issue.
