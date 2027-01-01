@@ -8,7 +8,7 @@ description = "Conversion and editing engines for Forma"
 
 [dependencies]
 docx-rs = "0.4.22"
-htmd = "0.7.0"
+htmd = "0.8.1"
 html-escape = "0.3.1"
 image = "0.25.10"
 imageproc = "0.27.0"
@@ -17,9 +17,9 @@ lopdf = "0.48.0"
 parking_lot = "0.13.0"
 pdfium-render = "0.9.6"
 pulldown-cmark = "0.13.6"
-quick-xml = "0.42.0"
+quick-xml = "0.43.0"
 regex = "1.13.2"
-resvg = "0.50.0"
+resvg = "0.51.0"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 sha2 = "0.11.3"
@@ -31,7 +31,7 @@ webp = "0.3.1"
 zip = "9.9.0"
 
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.62", features = [
+windows = { version = "0.101", features = [
     "Foundation",
     "Foundation_Collections",
     "Globalization",
